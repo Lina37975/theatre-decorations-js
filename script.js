@@ -148,3 +148,50 @@ searchInput.addEventListener('input', function (event) {
 
 // ===== Первичный рендер =====
 renderArticles(initialArticles);
+// 1. Находим форму и её элементы
+const addForm = 
+document.getElementById('addArticleForm');
+const postTitleInput = 
+document.getElementById('postTitle');
+const postTextInput = 
+document.getElementById('postText');
+const postTagsInput = 
+document.getElementById('postTags');
+// 2. Слушаем событие отправки формы (submit)
+addForm.addEventListener('submit', function(event) {
+    // ОТМЕНЯЕМ ПЕРЕЗАГРУЗКУ СТРАНИЦЫ
+    event.preventDefault();
+    // 3. Собираем данные из полей ввода
+    const titleValue = postTitleInput.value.trim();
+    const textValue = postTextInput.value.trim();
+    if (titleValue.length < 5) {
+    alert('Ошибка: Заголовок статьи должен быть не короче 5 символов!');
+    return; // Останавливает выполнение функции, статья не добавится
+}
+if (textValue.length < 20) {
+    alert('Ошибка: Описание слишком короткое. Расскажите подробнее (минимум 20 символов)!');
+    return;
+}
+    // Если теги не введены, ставим дефолтный тег
+    const tagsValue = postTagsInput.value.trim() || 
+"#путешествия";
+    // Формируем красивую дату для новой статьи (сегодняшний день)
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const isoDate = today.toISOString().split('T')[0]; // Формат YYYY-MM-DD для тега <time>
+    // 4. Создаем новый объект статьи
+    const newArticle = {
+        id: initialArticles.length + 1, // Генерируем новый ID
+        title: titleValue,
+        date: formattedDate,
+        isoDate: isoDate,
+        text: textValue,
+        tags: tagsValue
+    };
+    // 5. ДОБАВЛЯЕМ СТАТЬЮ В НАШУ "БАЗУ ДАННЫХ" (в начало массива)
+    initialArticles.unshift(newArticle);
+    // 6. ОБНОВЛЯЕМ ИНТЕРФЕЙС (перерисовываем список статей)
+    renderArticles(initialArticles);
+    // 7. Очищаем поля формы для следующей записи
+    addForm.reset();
+});
